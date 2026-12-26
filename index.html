@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>무장읍성, 들어서다</title>
+<title>무장읍성, 들어서다 | 고창 무장읍성 18세기 입체 복원</title>
 <meta name="description" content="성문에 들어서면 18세기 고을의 하루가 열리고, 1894년 그날과 오늘의 밤으로 이어집니다. 고창 무장읍성을 소리와 함께 거니는 입체 가상 복원입니다.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://handasam1-ctrl.github.io/gochang-mujang/">
 <link rel="manifest" href="manifest.json">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "무장읍성", "alternateName": ["무장읍성, 들어서다", "고창 무장읍성"], "url": "https://handasam1-ctrl.github.io/gochang-mujang/", "inLanguage": "ko", "image": "https://handasam1-ctrl.github.io/gochang-mujang/share.jpg", "description": "고창 무장읍성의 18세기 모습과 1894년 동학농민혁명, 오늘의 밤을 소리와 함께 거니는 입체 가상 복원", "about": {"@type": "TouristAttraction", "name": "무장읍성", "alternateName": "무장현 관아와 읍성", "address": {"@type": "PostalAddress", "addressCountry": "KR", "addressRegion": "전북특별자치도", "addressLocality": "고창군 무장면"}}}</script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="무장읍성">
@@ -1211,10 +1212,10 @@ const MUSIC=(c,dest)=>{const sr=c.sampleRate,gain=(v,to)=>{const n=c.createGain(
  return{player,SEC}};
 
 /* ───── 6. 소리 ───── 녹음 없이 그 자리에서 만든다 */
-const SND=(()=>{let c=null,out,nz,muted=false,want=false,shotWas=null,tWas=0,A=null,B=null,quiet=null,dead=false,seenT=-1,seenAt=0,finAt=0,tries=0;const g={},next={};
+const SND=(()=>{let c=null,out,nz,muted=false,want=false,shotWas=null,tWas=0,A=null,B=null,quiet=null,dead=false,seenT=-1,seenAt=0,finAt=0,tries=0,was=null,wasAt=0;const g={},next={};
  /* 아이폰은 옆 단추를 무음으로 두면 이런 소리를 꺼 버린다. 소리 없는 가락을 함께 틀어 두면 음악으로 여겨 울려 준다 */
  const APPLE=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
- const hush0=()=>{if(!APPLE)return;if(!quiet){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);let t='';for(const x of b)t+=String.fromCharCode(x);quiet=document.createElement('audio');quiet.loop=true;quiet.setAttribute('playsinline','');quiet.setAttribute('x-webkit-airplay','deny');quiet.src='data:audio/wav;base64,'+btoa(t)}
+ const hush0=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(!APPLE)return;if(!quiet){const n=44100,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);let t='';for(const x of b)t+=String.fromCharCode(x);quiet=document.createElement('audio');quiet.loop=true;quiet.setAttribute('playsinline','');quiet.setAttribute('x-webkit-airplay','deny');quiet.src='data:audio/wav;base64,'+btoa(t)}
   if(quiet.paused){const p=quiet.play();p&&p.catch&&p.catch(()=>{})}};
  const gain=(v,to)=>{const n=c.createGain();n.gain.value=v;if(to)n.connect(to);return n};
  const flt=(type,f,q=1)=>{const n=c.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=q;return n};
@@ -1222,7 +1223,7 @@ const SND=(()=>{let c=null,out,nz,muted=false,want=false,shotWas=null,tWas=0,A=n
  const lfo=(f,amt,param,type='sine')=>{const o=c.createOscillator(),k=gain(amt);o.type=type;o.frequency.value=f;o.connect(k);k.connect(param);o.start()};
  const line=(...n)=>{for(let i=1;i<n.length;i++)n[i-1].connect(n[i])};
  const babble=(to,list,rate)=>list.forEach(([f,q,v],i)=>{const k=gain(v*.6,to);line(src(rate+i*.07),flt('bandpass',f,q),k);lfo(2.1+i*.83,v*.4,k.gain);lfo(.31+i*.17,v*.3,k.gain)});
- function init(){const C=self.AudioContext||self.webkitAudioContext;if(!C)return;try{c=new C({latencyHint:'playback'})}catch(e){c=new C()}const me=c;c.onstatechange=()=>{if(c===me)pub.icon()};go();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=14;comp.ratio.value=5;comp.attack.value=.006;comp.release.value=.22;{const lim=c.createWaveShaper(),q=new Float32Array(1025);for(let i=0;i<1025;i++){const x=(i-512)/512*1.5,a=Math.abs(x);q[i]=Math.sign(x)*(a<.7?a:.7+.27*Math.tanh((a-.7)/.27))}lim.curve=q;comp.connect(gain(.64,lim));lim.connect(c.destination)}out=gain(0,comp);{const m=gain(.8,out),M=MUSIC(c,m);A=M.player();B=M.player()}
+ function init(){const C=self.AudioContext||self.webkitAudioContext;if(!C)return;try{c=new C({latencyHint:'playback'})}catch(e){c=new C()}const me=c;c.onstatechange=()=>{if(c===me)pub.icon()};go();const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=14;comp.ratio.value=5;comp.attack.value=.006;comp.release.value=.22;{const lim=c.createWaveShaper(),q=new Float32Array(1025);for(let i=0;i<1025;i++){const x=(i-512)/512*1.5,a=Math.abs(x);q[i]=Math.sign(x)*(a<.7?a:.7+.27*Math.tanh((a-.7)/.27))}lim.curve=q;comp.connect(gain(.64,lim));lim.connect(c.destination)}out=gain(0,comp);{const m=gain(.8,out),M=MUSIC(c,m);A=M.player();B=M.player()}
   nz=c.createBuffer(1,c.sampleRate*3,c.sampleRate);const d=nz.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;p=.93*p+.07*w;d[i]=w*.35+p*2.2}
   for(const n of['wind','murmur','crowd','cheer','rise','night'])g[n]=gain(0,out);
   {const f=flt('bandpass',430,.7);line(src(.6),f,g.wind);lfo(.09,190,f.frequency);lfo(.23,70,f.frequency)}
@@ -1254,7 +1255,8 @@ const SND=(()=>{let c=null,out,nz,muted=false,want=false,shotWas=null,tWas=0,A=n
   on(){want=true;raise()},
   /* 전화를 받거나 화면을 잠갔다 돌아와도, 다시 손이 닿으면 이어진다 */
   nudge(){if(want&&(!c||dead||c.state!=='running'||quiet&&quiet.paused))raise()},get state(){return c?c.state:'none'},get music(){return A&&A.now},
-  flip(){if(!want||!c||dead||muted||c.state!=='running'){muted=false;pub.on()}else{muted=true;if(quiet)quiet.pause()}pub.icon()},
+  mark(){wasAt=performance.now();was=want&&!muted&&!!c&&c.state==='running'&&!dead},
+  flip(){const on=was!==null&&performance.now()-wasAt<3000?was:want&&!muted&&!!c&&c.state==='running'&&!dead;was=null;if(on){muted=true;if(quiet)quiet.pause()}else{muted=false;if(c&&want)drop();pub.on()}pub.icon()},
   icon(){const w=want&&!muted,v=w&&!!c&&c.state==='running'&&!dead,b=$('#bSnd');if(b.getAttribute('aria-pressed')!==''+v){b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'소리 끄기':'소리 켜기')}body.toggle('nosound',w&&!v)},
   tick(h,t,live,free,px,pz,fin){if(!c||!A||c.state!=='running')return;const n=c.currentTime,q={...h.snd};out.gain.setTargetAtTime(muted||!live?0:.8,n,.18);if(!live){A.run(null);B.run(null);return}
    /* 음악: 이야기에서는 장면의 때를 따르고, 거닐 때는 되풀이한다. 등불을 비추면 그 안의 장날 가락이 함께 들린다 */
@@ -1267,7 +1269,7 @@ const SND=(()=>{let c=null,out,nz,muted=false,want=false,shotWas=null,tWas=0,A=n
    every('march',q.march,.13,u=>hit.step(u,.9*(.5+Math.random()*.6)));every('load',q.load>.15,.42,u=>hit.step(u,(q.load||0)*1.1));
    every('walk',mode==='walk'&&self.__go,.46,u=>hit.step(u,.7));
    every('frog',q.night,()=>.5+Math.random()*1.6,hit.frog)}};return pub})();
-document.addEventListener('visibilitychange',()=>SND.hush(document.hidden));for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,()=>SND.nudge(),{passive:true,capture:true});for(const e of['pageshow','focus'])addEventListener(e,()=>SND.nudge());
+document.addEventListener('visibilitychange',()=>SND.hush(document.hidden));for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,()=>{if(e==='pointerdown'||e==='keydown')SND.mark();SND.nudge()},{passive:true,capture:true});for(const e of['pageshow','focus'])addEventListener(e,()=>SND.nudge());
 
 /* ───── 7. 조작 ───── */
 let walk=false,yaw=0,pit=0,dn=null,lastP=null,goal=null;const keys={},body=document.body.classList;
